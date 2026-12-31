@@ -1,0 +1,44 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;padding:20px 16px;background:#000;color:#f3eaec;font:16px sans-serif}
+h1{font-size:26px;margin:0 0 16px;color:#ff3148}
+button,input{font:inherit;color:inherit;border-radius:10px;border:1px solid #7a0f1f;background:#120306;padding:12px}
+input{width:100%;box-sizing:border-box;margin:16px 0 8px}
+.row{display:flex;gap:8px}.row button{flex:1}
+.app{display:flex;align-items:center;gap:8px;border-bottom:1px solid #33090f;padding:6px 0}
+.app button:first-child{flex:1;text-align:left;border:0;background:none}
+button.on{background:#9b1026}
+</style>
+<h1>VIRZ SPACE</h1>
+<div class="row"><button id="on">Tampilkan panel</button><button id="off">Tutup panel</button></div>
+<input id="q" placeholder="Cari game atau aplikasi" aria-label="Cari">
+<div id="list"></div>
+<script>
+const A = window.Android;
+const $ = id => document.getElementById(id);
+let apps = [], fav = [];
+try { fav = JSON.parse(localStorage.getItem('fav')) || []; } catch (e) {}
+function button(text, fn) { const b = document.createElement('button'); b.textContent = text; b.onclick = fn; return b; }
+function draw() {
+  const q = $('q').value.toLowerCase();
+  $('list').textContent = '';
+  apps.filter(a => a.name.toLowerCase().includes(q))
+    .sort((a, b) => fav.includes(b.pkg) - fav.includes(a.pkg) || a.name.localeCompare(b.name))
+    .forEach(a => {
+      const row = document.createElement('div'); row.className = 'app';
+      const star = button(fav.includes(a.pkg) ? '★' : '☆', () => {
+        fav = fav.includes(a.pkg) ? fav.filter(p => p !== a.pkg) : [...fav, a.pkg];
+        localStorage.setItem('fav', JSON.stringify(fav)); draw();
+      });
+      star.setAttribute('aria-label', 'Favorit ' + a.name);
+      row.append(button(a.name, () => A.launch(a.pkg)), star);
+      $('list').append(row);
+    });
+  if (!$('list').children.length) $('list').textContent = 'Tidak ada aplikasi.';
+}
+$('on').onclick = () => A && A.floating(true);
+$('off').onclick = () => A && A.floating(false);
+$('q').oninput = draw;
+if (A) apps = JSON.parse(A.apps());
+draw();
+</script></html>
