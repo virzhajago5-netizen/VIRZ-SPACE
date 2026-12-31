@@ -206,7 +206,7 @@ public class FloatService extends Service {
         new Thread(() -> {
             String result = "Tidak ada balasan ping";
             try {
-                Process p = Runtime.getRuntime().exec(new String[]{"ping", "-c", "4", "-W", "2", "1.1.1.1"});
+                java.lang.Process p = Runtime.getRuntime().exec(new String[]{"ping", "-c", "4", "-W", "2", "1.1.1.1"});
                 BufferedReader in = new BufferedReader(new InputStreamReader(p.getInputStream()));
                 String line;
                 while ((line = in.readLine()) != null)
